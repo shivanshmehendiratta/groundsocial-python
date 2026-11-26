@@ -90,7 +90,12 @@ def _build_request(
     path = endpoint.path
     for name in endpoint.path_params:
         if params.get(name) is None:
-            raise ValueError(f"{endpoint.id} needs the '{name}' parameter")
+            raise GroundsocialError(
+                code="invalid_request",
+                message=f"{endpoint.id} needs the '{name}' input.",
+                hint=f"Pass {name}=... (inputs: {', '.join(endpoint.inputs) or name}).",
+                status=400,
+            )
         path = path.replace("{" + name + "}", quote(str(params.pop(name)), safe=""))
     if endpoint.method == "GET":
         return endpoint.method, path, _clean(params), None

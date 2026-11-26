@@ -83,8 +83,9 @@ def test_post_sends_json_body():
 
 
 def test_missing_path_param():
-    with pytest.raises(ValueError):
+    with pytest.raises(GroundsocialError) as e:
         client().call("reddit.subreddit.get")
+    assert e.value.code == "invalid_request" and "name" in e.value.hint
 
 
 def test_unknown_endpoint():
